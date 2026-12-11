@@ -160,7 +160,7 @@ export function ParentNav() {
     matches.some((p) => pathname === p || pathname?.startsWith(p + "/"))
 
   const badgeCount = (key?: "msgs" | "notifs" | null) =>
-    key === "msgs" ? unreadMessages : key === "notifs" ? unreadNotifications : 0
+    key === "msgs" ? unreadMessages : 0
 
   const initials = (utilisateur?.nomUtilisateur ?? "P").trim().slice(0, 2).toUpperCase()
 

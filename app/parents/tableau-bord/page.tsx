@@ -110,7 +110,7 @@ export default function ParentsDashboard() {
 
   const issues = useMemo(() =>
     attendance
-      .filter(a => a.status !== "present" && academicChildren.some(c => c.id === a.student_id))
+      .filter(a => (a.status === "absent" || a.status === "late") && academicChildren.some(c => c.id === a.student_id))
       .sort((a, b) => Date.parse(b.attendance_date) - Date.parse(a.attendance_date))
       .slice(0, 4),
     [attendance, academicChildren])
@@ -141,6 +141,7 @@ export default function ParentsDashboard() {
     [paymentSchedules, financeEnrollIds])
 
   const visibleSchedules = paymentSchedules.filter(s => financeEnrollIds.has(s.enrollment_id))
+  const actionCount = issues.length + Math.min(dueSchedules.length, 3)
   const totalDue    = dueSchedules.reduce((n, s) => n + Math.max(0, s.amount_due - s.amount_paid), 0)
   const totalAnnual = visibleSchedules.reduce((n, s) => n + s.amount_due,  0)
   const totalPaid   = visibleSchedules.reduce((n, s) => n + s.amount_paid, 0)
@@ -281,7 +282,7 @@ export default function ParentsDashboard() {
               <div className="parent-surface-title">
                 <h2>À suivre</h2>
                 <span className="sp-badge sp-badge-red">
-                  {issues.length + Math.min(dueSchedules.length, 3)} action{issues.length + dueSchedules.length > 1 ? "s" : ""}
+                  {actionCount} action{actionCount > 1 ? "s" : ""}
                 </span>
               </div>
               <div>

@@ -7,6 +7,7 @@ import {
   getConversationMessages,
   markConversationRead,
   sendMessage,
+  startParentConversation,
   type CreateConversationPayload,
   type MessageConversation,
   type MessageRecord,
@@ -28,6 +29,7 @@ export interface UseMessagesHookResult {
   }
   createConversation: (payload: CreateConversationPayload) => Promise<MessageConversation | null>
   sendMessage: (payload: SendMessagePayload) => Promise<MessageRecord | null>
+  startParentConversation: (payload: { establishment_id: string; subject: string; initial_message: string }) => Promise<string>
   markConversationRead: (conversationId: string | null, userId: string | null) => Promise<boolean>
 }
 
@@ -130,6 +132,12 @@ export function useMessages(
     return result
   }, [refetchConversations, refetchMessages])
 
+  const startParent = useCallback(async (payload: { establishment_id: string; subject: string; initial_message: string }) => {
+    const conversationId = await startParentConversation(payload)
+    await refetchConversations()
+    return conversationId
+  }, [refetchConversations])
+
   const markRead = useCallback(async (conversationId: string | null, currentUserId: string | null) => {
     const result = await markConversationRead(conversationId, currentUserId)
     if (result) {
@@ -153,6 +161,7 @@ export function useMessages(
     },
     createConversation: create,
     sendMessage: send,
+    startParentConversation: startParent,
     markConversationRead: markRead,
-  }), [conversations, conversationError, conversationLoading, create, markRead, messages, messagesError, messagesLoading, refetchConversations, refetchMessages, send])
+  }), [conversations, conversationError, conversationLoading, create, markRead, messages, messagesError, messagesLoading, refetchConversations, refetchMessages, send, startParent])
 }

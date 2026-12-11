@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   createConversation,
   getAccessibleConversations,
@@ -43,6 +43,8 @@ export function useMessages(
   const [messages, setMessages] = useState<MessageRecord[]>([])
   const [messagesError, setMessagesError] = useState<string | null>(null)
   const [messagesLoading, setMessagesLoading] = useState<boolean>(false)
+  const messagesRequestRef = useRef(0)
+  const activeConversationRef = useRef<string | null>(null)
 
   const refetchConversations = useCallback(async () => {
     if (!userId) {
@@ -68,25 +70,40 @@ export function useMessages(
   }, [establishmentId, userId])
 
   const refetchMessages = useCallback(async (conversationId = selectedConversationId) => {
+    const requestId = ++messagesRequestRef.current
+
     if (!conversationId) {
+      activeConversationRef.current = null
       setMessages([])
       setMessagesError(null)
+      setMessagesLoading(false)
       return []
+    }
+
+    if (activeConversationRef.current !== conversationId) {
+      activeConversationRef.current = conversationId
+      setMessages([])
     }
 
     try {
       setMessagesLoading(true)
       setMessagesError(null)
       const nextMessages = await getConversationMessages(conversationId)
-      setMessages(nextMessages)
+      if (requestId === messagesRequestRef.current) {
+        setMessages(nextMessages)
+      }
       return nextMessages
     } catch (error) {
       const message = error instanceof Error ? error.message : "Impossible de charger les messages."
-      setMessagesError(message)
-      setMessages([])
+      if (requestId === messagesRequestRef.current) {
+        setMessagesError(message)
+        setMessages([])
+      }
       return []
     } finally {
-      setMessagesLoading(false)
+      if (requestId === messagesRequestRef.current) {
+        setMessagesLoading(false)
+      }
     }
   }, [selectedConversationId])
 

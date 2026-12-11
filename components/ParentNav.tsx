@@ -13,7 +13,6 @@ import {
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { useAuthentification } from "@/providers/authentification.provider"
-import { useParentPortal } from "@/hooks/use-parent-portal"
 import { supabaseBrowser } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { ParentNotificationBell } from "@/components/notifications/ParentNotificationBell"
@@ -101,8 +100,6 @@ export function ParentNav() {
   const router = useRouter()
   const [queryString, setQueryString] = useState("")
   const { utilisateur, deconnecter } = useAuthentification()
-  const { notifications } = useParentPortal()
-  const unreadNotifications = notifications.filter((n) => !n.read_at).length
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [unreadMessages, setUnreadMessages] = useState(0)
   const [loggingOut, setLoggingOut] = useState(false)
@@ -233,13 +230,6 @@ export function ParentNav() {
             <p className="text-xs text-slate-500">Portail des familles</p>
           </div>
         </div>
-        <div className="mb-5 flex items-center justify-between border-b border-slate-100 px-2 pb-4">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-800">Notifications</p>
-            <p className="text-xs text-slate-500">Alertes de l’établissement</p>
-          </div>
-          <ParentNotificationBell />
-        </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <FullNav />
         </div>
@@ -257,6 +247,18 @@ export function ParentNav() {
           </Button>
         </div>
       </aside>
+
+      {/* En-tête ordinateur : notifications à un seul endroit */}
+      <header className="sp-desktop-topbar" role="banner">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-slate-900">Espace parent</p>
+          <p className="text-xs text-slate-500">Suivi de la scolarité de votre famille</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="hidden text-sm text-slate-600 sm:inline">{utilisateur?.nomUtilisateur ?? "Parent"}</span>
+          <ParentNotificationBell />
+        </div>
+      </header>
 
       {/* ============================================================
           MOBILE — Top Bar (< lg)

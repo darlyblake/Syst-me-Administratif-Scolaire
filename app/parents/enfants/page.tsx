@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { GraduationCap, Mail, Phone, Plus, UserX } from "lucide-react"
+import { GraduationCap, Info, Mail, Phone, Plus, UserX } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -63,16 +63,7 @@ export default function ParentChildren() {
           {children.map((child) => (
             <div
               key={child.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => setSelectedChild(child)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault()
-                  setSelectedChild(child)
-                }
-              }}
-              className="group cursor-pointer border-b border-slate-100 px-3 py-4 sm:px-5 outline-none transition-colors last:border-0 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+              className="border-b border-slate-100 px-3 py-4 transition-colors last:border-0 hover:bg-slate-50 sm:px-5"
             >
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1.7fr)_1fr_1fr_auto] sm:items-center sm:gap-4">
                 <div className="flex min-w-0 items-center gap-3">
@@ -96,7 +87,10 @@ export default function ParentChildren() {
                   <Badge variant="outline">{child.active ? "Actif" : "Inactif"}</Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end" onClick={(event) => event.stopPropagation()}>
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+                  <Button size="sm" variant="outline" onClick={() => setSelectedChild(child)}>
+                    <Info className="mr-1.5 h-4 w-4" />Détails
+                  </Button>
                   <Button size="sm" variant="outline" asChild>
                     <Link href={`/parents/notes?eleve=${child.id}`}><GraduationCap className="mr-1.5 h-4 w-4" />Résultats</Link>
                   </Button>

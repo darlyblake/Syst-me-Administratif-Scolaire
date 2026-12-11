@@ -4,11 +4,20 @@ import { createServerClient } from "@supabase/ssr"
 export async function GET(request: NextRequest) {
   const url = new URL(request.url)
   const code = url.searchParams.get("code")
-  const next = url.searchParams.get("next") || "/connexion"
+  const requestedNext = url.searchParams.get("next") || "/connexion"
+  // N'autoriser que les redirections vers cette application : le paramètre
+  // "next" provient de l'URL et ne doit pas devenir une redirection externe.
+  let nextUrl: URL
+  try {
+    nextUrl = new URL(requestedNext, url.origin)
+    if (nextUrl.origin !== url.origin) nextUrl = new URL("/connexion", url.origin)
+  } catch {
+    nextUrl = new URL("/connexion", url.origin)
+  }
 
   if (!code) return NextResponse.redirect(new URL("/connexion?error=confirmation_invalide", url.origin))
 
-  const response = NextResponse.redirect(new URL(next, url.origin))
+  const response = NextResponse.redirect(nextUrl)
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

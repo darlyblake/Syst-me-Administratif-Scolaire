@@ -238,30 +238,34 @@ export async function createConversation(payload: CreateConversationPayload): Pr
 }
 
 export async function sendMessage(payload: SendMessagePayload): Promise<MessageRecord> {
-  const candidatePayloads = [
-    {
-      p_conversation_id: payload.conversation_id,
-      p_sender_id: payload.sender_id,
-      p_content: payload.content,
-    },
-    {
+  const { data: parentMessageId, error: parentSendError } = await supabaseBrowser.rpc("parent_send_message", {
+    p_conversation_id: payload.conversation_id,
+    p_body: payload.content,
+  })
+
+  if (!parentSendError && typeof parentMessageId === "string") {
+    return normalizeMessageRecord({
+      id: parentMessageId,
       conversation_id: payload.conversation_id,
       sender_id: payload.sender_id,
-      content: payload.content,
-    },
-  ]
+      body: payload.content,
+      created_at: new Date().toISOString(),
+    })
+  }
 
-  for (const rpcPayload of candidatePayloads) {
-    const data = await tryRpc<{ id?: string; message?: Record<string, unknown>; message_id?: string }>("send_message", rpcPayload)
-    if (data) {
-      const messageData = data.message ?? data
-      const normalizedMessage = normalizeMessageRecord(messageData)
-      if (normalizedMessage.id) return normalizedMessage
-      const chosenId = data.id ?? data.message_id ?? null
-      if (chosenId) {
-        return normalizeMessageRecord({ id: chosenId, conversation_id: payload.conversation_id, sender_id: payload.sender_id, content: payload.content, created_at: new Date().toISOString() })
-      }
-    }
+  const { data: messageId, error: sendError } = await supabaseBrowser.rpc("send_message", {
+    p_conversation_id: payload.conversation_id,
+    p_body: payload.content,
+  })
+
+  if (!sendError && typeof messageId === "string") {
+    return normalizeMessageRecord({
+      id: messageId,
+      conversation_id: payload.conversation_id,
+      sender_id: payload.sender_id,
+      body: payload.content,
+      created_at: new Date().toISOString(),
+    })
   }
 
   const { data, error } = await supabaseBrowser

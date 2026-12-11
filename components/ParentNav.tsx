@@ -226,12 +226,19 @@ export function ParentNav() {
     <>
       {/* Navigation permanente sur ordinateur */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex">
-        <div className="mb-8 flex items-center gap-3 px-2">
+        <div className="mb-5 flex items-center gap-3 px-2">
           <AppBrandMark size={36} className="shrink-0 rounded-lg" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-slate-900">ScolarParent</p>
             <p className="text-xs text-slate-500">Portail des familles</p>
           </div>
+        </div>
+        <div className="mb-5 flex items-center justify-between border-b border-slate-100 px-2 pb-4">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-slate-800">Notifications</p>
+            <p className="text-xs text-slate-500">Alertes de l’établissement</p>
+          </div>
+          <ParentNotificationBell />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <FullNav />

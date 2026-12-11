@@ -128,7 +128,10 @@ export default function ParentsMessagesPage() {
                   {messages.isLoading ? (
                     <p className="text-sm text-slate-500">Chargement des messages…</p>
                   ) : messages.error ? (
-                    <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{messages.error}</div>
+                    <div className="flex flex-col gap-3 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between">
+                      <span className="flex items-center gap-2"><AlertCircle className="h-4 w-4 shrink-0" />{messages.error}</span>
+                      <Button type="button" variant="outline" size="sm" onClick={() => void messages.refetch(selectedId)}>Réessayer</Button>
+                    </div>
                   ) : messages.data.length ? (
                     messages.data.map((message) => {
                       const isMine = message.sender_id === userId

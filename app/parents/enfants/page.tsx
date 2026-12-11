@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { GraduationCap, Info, Mail, Phone, Plus, UserX } from "lucide-react"
+import { GraduationCap, Info, Loader2, Mail, Phone, Plus, UserX } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -45,7 +45,12 @@ export default function ParentChildren() {
         <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError || error}</div>
       )}
 
-      {!loading && children.length === 0 ? (
+      {loading ? (
+        <div role="status" aria-live="polite" className="flex min-h-40 items-center justify-center gap-3 border-y border-slate-200 text-sm text-slate-500">
+          <Loader2 className="h-5 w-5 animate-spin text-blue-700" />
+          Chargement des enfants associés à votre compte…
+        </div>
+      ) : children.length === 0 ? (
         <ParentEmptyState
           title="Aucun enfant associé"
           description="Ajoutez un enfant avec son identifiant scolaire et sa date de naissance, ou utilisez le scanner prévu par le portail."

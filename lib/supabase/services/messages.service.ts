@@ -140,7 +140,7 @@ export async function getAccessibleConversations(
     .from("conversations")
     .select("*")
     .eq("establishment_id", establishmentId)
-    .order("last_message_at", { ascending: false, nullsLast: true })
+    .order("updated_at", { ascending: false, nullsLast: true })
 
   if (error) {
     throw new Error("Impossible de charger les conversations.")

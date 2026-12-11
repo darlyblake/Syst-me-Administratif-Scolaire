@@ -12,7 +12,7 @@ import { useAuthentification } from "@/providers/authentification.provider"
  */
 export default function EspaceEnseignantPage() {
   const router = useRouter()
-  const { utilisateur, contexte, estEnCoursDeChargement } = useAuthentification()
+  const { utilisateur, contexte, etablissementActif, estEnCoursDeChargement } = useAuthentification()
   const etablissements = contexte?.establishments ?? []
 
   useEffect(() => {
@@ -23,11 +23,16 @@ export default function EspaceEnseignantPage() {
       return
     }
 
-    const establishmentId = etablissements[0]?.id
+    // Respecter l'établissement choisi et mémorisé dans le contexte partagé.
+    const establishmentId = etablissementActif?.id ?? etablissements[0]?.id
     if (establishmentId) {
       router.replace("/enseignant/etablissement/" + establishmentId)
+      return
     }
-  }, [estEnCoursDeChargement, utilisateur, etablissements, router])
+
+    // Un enseignant sans rattachement ne doit pas rester bloqué sur cet écran.
+    router.replace("/enseignant/rattachement")
+  }, [estEnCoursDeChargement, utilisateur, etablissements, etablissementActif, router])
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-[#f8f8fc] text-[#6d7280]">

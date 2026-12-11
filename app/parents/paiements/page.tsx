@@ -73,6 +73,15 @@ export default function ParentPaiements() {
   )
   const [childId, setChildId] = useState("tous")
   const [section, setSection] = useState<Section>("echeances")
+
+  useEffect(() => {
+    const requestedChildId = new URLSearchParams(window.location.search).get("eleve")
+    if (requestedChildId && allowed.some((child) => child.id === requestedChildId)) {
+      setChildId(requestedChildId)
+    } else if (childId !== "tous" && !allowed.some((child) => child.id === childId)) {
+      setChildId("tous")
+    }
+  }, [allowed, childId])
   const [newPaymentId, setNewPaymentId] = useState<string | null>(null)
   const knownPaymentIds = useRef<Set<string> | null>(null)
 

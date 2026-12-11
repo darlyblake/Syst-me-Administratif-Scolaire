@@ -5,7 +5,7 @@ import { useMemo, useState } from "react"
 import {
   ArrowRight, BookOpen, CalendarDays, CreditCard,
   FileText, GraduationCap, MessageSquare,
-  ShieldCheck, Users, ChevronRight, AlertCircle,
+  ShieldCheck, Users, ChevronRight, AlertCircle, RefreshCw,
 } from "lucide-react"
 import { useAuthentification } from "@/providers/authentification.provider"
 import { useParentPortal } from "@/hooks/use-parent-portal"

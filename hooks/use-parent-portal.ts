@@ -350,6 +350,27 @@ function useParentPortalState() {
   const cancelAttendanceJustification=useCallback(async(id:string)=>{const {error}=await supabaseBrowser.from("attendance_justification_requests").update({status:"cancelled"}).eq("id",id).eq("status","pending");if(error)throw error;setJustificationRequests(c=>c.map(x=>x.id===id?{...x,status:"cancelled"}:x))},[])
   const markNotificationRead=useCallback(async(id:string)=>{const {data:u,error:ue}=await supabaseBrowser.auth.getUser();if(ue||!u.user)throw new Error("Session parent introuvable.");const now=new Date().toISOString();const {error}=await supabaseBrowser.from("notifications").update({read_at:now}).eq("id",id).eq("recipient_user_id",u.user.id);if(error)throw error;setNotifications(c=>c.map(x=>x.id===id?{...x,read_at:now}:x))},[])
   const markAllNotificationsRead=useCallback(async()=>{const {data:u,error:ue}=await supabaseBrowser.auth.getUser();if(ue||!u.user)throw new Error("Session parent introuvable.");const now=new Date().toISOString();const {error}=await supabaseBrowser.from("notifications").update({read_at:now}).eq("recipient_user_id",u.user.id).is("read_at",null);if(error)throw error;setNotifications(c=>c.map(x=>x.read_at?x:{...x,read_at:now}))},[])
+  const resetPortal=useCallback(()=>{
+    setLoading(false)
+    setError(null)
+    setChildren([])
+    setGrades([])
+    setPayments([])
+    setAttendance([])
+    setJustificationRequests([])
+    setNotifications([])
+    setEvents([])
+    setPaymentSchedules([])
+    setPaymentAllocations([])
+    setEnrollmentOptions([])
+    setTimetable([])
+    setTimetableBreaks([])
+    setLessons([])
+    setHomework([])
+    setDocuments([])
+    setSchoolDocumentRequests([])
+  },[])
+
   useEffect(()=>{
     void refresh()
 
@@ -416,8 +437,19 @@ function useParentPortalState() {
       liveChannel=channel
     })
 
+    let observedUserId: string | null = null
     const {data:{subscription}}=supabaseBrowser.auth.onAuthStateChange((event,session)=>{
-      if(!session) return
+      const nextUserId=session?.user?.id??null
+      if(event==="SIGNED_OUT"||!nextUserId){
+        observedUserId=null
+        resetPortal()
+        return
+      }
+      if(event==="SIGNED_IN"&&observedUserId!==nextUserId){
+        // Ne jamais conserver les données du parent précédent pendant un changement de compte.
+        resetPortal()
+      }
+      observedUserId=nextUserId
       if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"||event==="USER_UPDATED"){
         window.setTimeout(()=>void refresh({silent:true}),0)
       }
@@ -428,7 +460,7 @@ function useParentPortalState() {
       subscription.unsubscribe()
       if(liveChannel) void supabaseBrowser.removeChannel(liveChannel)
     }
-  },[refresh])
+  },[refresh,resetPortal])
   return {loading,error,refresh,children,grades,payments,attendance,justificationRequests,notifications,events,paymentSchedules,paymentAllocations,enrollmentOptions,timetable,timetableBreaks,lessons,homework,documents,schoolDocumentRequests,claimChild,unclaimChild,requestAttendanceJustification,cancelAttendanceJustification,markNotificationRead,markAllNotificationsRead}
 }
 

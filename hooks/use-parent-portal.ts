@@ -448,6 +448,7 @@ function useParentPortalState() {
       if(event==="SIGNED_IN"&&observedUserId!==nextUserId){
         // Ne jamais conserver les données du parent précédent pendant un changement de compte.
         resetPortal()
+        setLoading(true)
       }
       observedUserId=nextUserId
       if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"||event==="USER_UPDATED"){

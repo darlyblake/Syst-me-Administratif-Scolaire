@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
+import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import { supabaseBrowser } from "@/lib/supabase/client"
 
 export type ParentChild = { id:string; establishment_id:string; student_number:string|null; first_name:string; last_name:string; birth_date:string|null; sex:string|null; phone:string|null; email:string|null; active:boolean; can_view_academic:boolean; can_view_finance:boolean; relationship:string|null; class_name?:string; class_id?:string; level_name?:string; level_code?:string; cycle_name?:string; enrollment_id?:string; academic_year_id?:string; academic_year_name?:string; academic_year_start?:string; academic_year_end?:string; payment_mode?:string; installment_count?:number; funding_source?:"family"|"state"|"other" }
@@ -23,6 +23,7 @@ export type ClaimStudentInput = { studentId?:string; studentNumber?:string; birt
 
 
 function useParentPortalState() {
+  const refreshGeneration=useRef(0)
   const [loading,setLoading]=useState(true), [error,setError]=useState<string|null>(null)
   const [children,setChildren]=useState<ParentChild[]>([]), [grades,setGrades]=useState<ParentGrade[]>([]), [payments,setPayments]=useState<ParentPayment[]>([])
   const [attendance,setAttendance]=useState<ParentAttendance[]>([]), [justificationRequests,setJustificationRequests]=useState<ParentJustificationRequest[]>([])
@@ -31,10 +32,13 @@ function useParentPortalState() {
   const [timetable,setTimetable]=useState<ParentTimetableSlot[]>([]), [timetableBreaks,setTimetableBreaks]=useState<ParentTimetableBreak[]>([]), [lessons,setLessons]=useState<ParentLesson[]>([]), [homework,setHomework]=useState<ParentHomework[]>([]), [documents,setDocuments]=useState<ParentDocument[]>([]), [schoolDocumentRequests,setSchoolDocumentRequests]=useState<ParentSchoolDocumentRequest[]>([])
 
   const refresh=useCallback(async(options:{silent?:boolean}={})=>{
+    const requestGeneration=++refreshGeneration.current
+    const isCurrent=()=>requestGeneration===refreshGeneration.current
     if(!options.silent) setLoading(true)
     setError(null)
     try{
       const {data:authData,error:authError}=await supabaseBrowser.auth.getUser()
+      if(!isCurrent()) return
       if(authError||!authData.user) throw new Error("Session parent introuvable.")
       const userId=authData.user.id
 
@@ -46,12 +50,14 @@ function useParentPortalState() {
         .eq("recipient_user_id",userId)
         .order("created_at",{ascending:false})
         .limit(50)
+      if(!isCurrent()) return
       if(notificationError) console.warn("Parent notifications query:",notificationError)
       else setNotifications(notificationRows??[])
 
       // Source de vérité des enfants : Edge Function authentifiée.
       // Le serveur vérifie le compte parent et lit uniquement ses associations.
       const {data:linkedData,error:linkedError}=await supabaseBrowser.functions.invoke("get-parent-children")
+      if(!isCurrent()) return
       if(linkedError) throw linkedError
       const linkedChildren=Array.isArray(linkedData?.children) ? linkedData.children as ParentChild[] : []
       // Afficher d'abord les associations confirmées par le serveur. Les requêtes
@@ -84,12 +90,14 @@ function useParentPortalState() {
       }
 
       const {data:er,error:enrollmentError}=await supabaseBrowser.from("enrollments").select("id,student_id,class_id,status,tuition_plan_id,academic_year_id,funding_source").in("student_id",studentIds).eq("status","active").limit(200)
+      if(!isCurrent()) return
       if(enrollmentError) throw enrollmentError
       const enrollments=er??[]
       const classIds=[...new Set(enrollments.map(x=>x.class_id).filter(Boolean))]
       const {data:classRows,error:classError}=classIds.length
         ?await supabaseBrowser.from("school_classes").select("id,name,grade_level_id").in("id",classIds)
         :{data:[],error:null}
+      if(!isCurrent()) return
       if(classError) throw classError
 
       const classMap=new Map((classRows??[]).map(x=>[x.id,x]))
@@ -100,6 +108,7 @@ function useParentPortalState() {
       const {data:academicYears,error:academicYearsError}=academicYearIds.length
         ?await supabaseBrowser.from("academic_years").select("id,name,start_date,end_date").in("id",academicYearIds)
         :{data:[],error:null}
+      if(!isCurrent()) return
       if(academicYearsError) throw academicYearsError
       const academicYearMap=new Map((academicYears??[]).map(x=>[x.id,x.name]))
 
@@ -107,12 +116,14 @@ function useParentPortalState() {
       const {data:gradeLevels,error:gradeLevelsError}=gradeLevelIds.length
         ?await supabaseBrowser.from("grade_levels").select("id,name,code,cycle_id").in("id",gradeLevelIds)
         :{data:[],error:null}
+      if(!isCurrent()) return
       if(gradeLevelsError) throw gradeLevelsError
 
       const cycleIds=[...new Set((gradeLevels??[]).map(x=>x.cycle_id).filter(Boolean))]
       const {data:cycles,error:cyclesError}=cycleIds.length
         ?await supabaseBrowser.from("education_cycles").select("id,name").in("id",cycleIds)
         :{data:[],error:null}
+      if(!isCurrent()) return
       if(cyclesError) throw cyclesError
 
       const gradeMap=new Map((gradeLevels??[]).map(x=>[x.id,x]))
@@ -122,6 +133,7 @@ function useParentPortalState() {
       const {data:tuitionPlans,error:tuitionPlansError}=tuitionPlanIds.length
         ?await supabaseBrowser.from("tuition_plans").select("id,grade_level_id,academic_year_id,payment_mode,installment_count,annual_tuition").in("id",tuitionPlanIds)
         :{data:[],error:null}
+      if(!isCurrent()) return
       if(tuitionPlansError) throw tuitionPlansError
 
       const tuitionPlanMap=new Map((tuitionPlans??[]).map(x=>[x.id,x]))
@@ -133,6 +145,7 @@ function useParentPortalState() {
       const fallbackResults=await Promise.all(
         fallbackPairs.map(pair=>supabaseBrowser.from("tuition_plans").select("id,grade_level_id,academic_year_id,payment_mode,installment_count,annual_tuition").eq("grade_level_id",pair.gradeLevelId).eq("academic_year_id",pair.academicYearId).eq("active",true).limit(1))
       )
+      if(!isCurrent()) return
       for(const result of fallbackResults) if(result.error) throw result.error
       const fallbackPlans=fallbackResults.flatMap(result=>result.data??[])
       const allTuitionPlans=[...(tuitionPlans??[]),...fallbackPlans]
@@ -165,21 +178,25 @@ function useParentPortalState() {
           installment_count:plan?.installment_count??s.installment_count,
         }
       })
+      if(!isCurrent()) return
       setChildren(resolvedChildren)
 
       // Les informations des enfants sont indépendantes du reste du portail.
       // Ne pas bloquer leur affichage si une requête secondaire échoue.
       try{
       const {data:gradeRows,error:gradeError}=await supabaseBrowser.from("grades").select("id,student_id,score,comment,assessment_id,created_at").in("student_id",studentIds).order("created_at",{ascending:false}).limit(500)
+      if(!isCurrent()) return
       if(gradeError) console.warn("Parent grades query:", gradeError)
       const assessmentIds=[...new Set((gradeRows??[]).map(g=>g.assessment_id).filter(Boolean))]
       const {data:assessmentRows,error:assessmentError}=assessmentIds.length
         ?await supabaseBrowser.from("assessments").select("id,title,assessment_date,term,max_score,subject_id").in("id",assessmentIds)
         :{data:[],error:null}
+      if(!isCurrent()) return
       if(assessmentError) console.warn("Parent assessments query:", assessmentError)
       const asr={data:assessmentRows??[],error:null}
       const subjectIds=[...new Set((asr.data??[]).map(x=>x.subject_id).filter(Boolean))]
       const subr=subjectIds.length?await supabaseBrowser.from("subjects").select("id,name").in("id",subjectIds):{data:[],error:null}
+      if(!isCurrent()) return
       if(subr.error) console.warn("Parent subjects query:", subr.error)
       const assessmentMap=new Map((asr.data??[]).map(x=>[x.id,x])), subjectMap=new Map((subr.data??[]).map(x=>[x.id,x.name]))
 
@@ -203,9 +220,11 @@ function useParentPortalState() {
         supabaseBrowser.from("attendance_justification_requests").select("id,attendance_id,student_id,reason,status,reviewer_note,created_at,attachment_path,attachment_name,attachment_mime_type,attachment_size_bytes").order("created_at",{ascending:false}).limit(200),
         establishmentIds.length?supabaseBrowser.from("school_events").select("id,establishment_id,title,description,event_type,starts_at,ends_at,location").in("establishment_id",establishmentIds).order("starts_at").limit(100):Promise.resolve({data:[],error:null})
       ])
+      if(!isCurrent()) return
       setGrades((gr.data??[]).filter(g=>linkMap.get(g.student_id)?.can_view_academic).map(g=>{const a=assessmentMap.get(g.assessment_id);return {...g,score:Number(g.score),title:a?.title,assessment_date:a?.assessment_date,term:a?.term,max_score:a?.max_score?Number(a.max_score):undefined,subject:a?.subject_id?subjectMap.get(a.subject_id):undefined}}))
       const financeEnrollments=enrollments.filter(e=>linkMap.get(e.student_id)?.can_view_finance), financeEnrollmentIds=financeEnrollments.map(e=>e.id), academicClassIds=enrollments.filter(e=>linkMap.get(e.student_id)?.can_view_academic).map(e=>e.class_id).filter(Boolean)
       const paymentsR=financeEnrollmentIds.length?await supabaseBrowser.from("payments").select("id,enrollment_id,amount,payment_date,reference,method,notes,category,payer_type").in("enrollment_id",financeEnrollmentIds).order("payment_date",{ascending:false}).limit(500):{data:[],error:null}
+      if(!isCurrent()) return
       if(paymentsR.error) console.warn("Parent payments query:", paymentsR.error)
       const paymentIds=(paymentsR.data??[]).map(x=>x.id)
       const [psr,par,eor,tsr,tbr,tlr,thr,pdr,sdr]=await Promise.all([
@@ -236,9 +255,11 @@ function useParentPortalState() {
         (supabaseBrowser as any).rpc("get_parent_published_documents"),
         supabaseBrowser.from("school_document_requests").select("id,establishment_id,student_id,document_type,message,status,rejection_reason,created_at,updated_at").in("student_id",studentIds).order("created_at",{ascending:false}).limit(200)
       ])
+      if(!isCurrent()) return
       for(const [name,r] of [["payment_schedules",psr],["payment_allocations",par],["enrollment_options",eor],["timetable",tsr],["class_breaks",tbr],["lessons",tlr],["homework",thr],["documents",pdr],["school_document_requests",sdr]] as const) if(r.error) console.warn("Parent "+name+" query:",r.error)
       const optionIds=[...new Set((eor.data??[]).map(x=>x.option_id).filter(Boolean))]
       const optionRows=optionIds.length?await supabaseBrowser.from("student_options").select("id,name,description,option_type,required").in("id",optionIds):{data:[],error:null}
+      if(!isCurrent()) return
       if(optionRows.error) console.warn("Parent student options query:", optionRows.error)
       setEnrollmentOptions((eor.data??[]).map(x=>({
         id:x.id,
@@ -264,6 +285,7 @@ function useParentPortalState() {
         csIds.length?supabaseBrowser.from("class_subjects").select("id,class_id,subject_id,teacher_id").in("id",csIds):Promise.resolve({data:[],error:null}),
         allSubjectIds.length?supabaseBrowser.from("subjects").select("id,name").in("id",allSubjectIds):Promise.resolve({data:[],error:null})
       ])
+      if(!isCurrent()) return
       for(const [name,r] of [["class_subjects",csr],["subjects",tsubr]] as const) if(r.error) console.warn("Parent "+name+" query:",r.error)
       // Fusionner : données embarquées en priorité, fallback sur requête séparée
       const fallbackCsMap=new Map((csr.data??[]).map(x=>[x.id,x]))
@@ -312,6 +334,7 @@ function useParentPortalState() {
             download_url:url
           })
         }
+        if(!isCurrent()) return
         setDocuments(docs)
       } catch(documentCause) {
         console.warn("Parent portal documents error:",documentCause)
@@ -326,8 +349,8 @@ function useParentPortalState() {
       } catch(secondaryCause){
         console.warn("Parent portal secondary data error:",secondaryCause)
       }
-    }catch(cause){console.error("Parent portal error:",cause);setError(cause instanceof Error?cause.message:"Impossible de charger vos informations.")}
-    finally{if(!options.silent) setLoading(false)}
+    }catch(cause){if(!isCurrent()) return;console.error("Parent portal error:",cause);setError(cause instanceof Error?cause.message:"Impossible de charger vos informations.")}
+    finally{if(isCurrent()&&!options.silent) setLoading(false)}
   },[])
 
   const claimChild=useCallback(async(input:ClaimStudentInput)=>{
@@ -351,6 +374,8 @@ function useParentPortalState() {
   const markNotificationRead=useCallback(async(id:string)=>{const {data:u,error:ue}=await supabaseBrowser.auth.getUser();if(ue||!u.user)throw new Error("Session parent introuvable.");const now=new Date().toISOString();const {error}=await supabaseBrowser.from("notifications").update({read_at:now}).eq("id",id).eq("recipient_user_id",u.user.id);if(error)throw error;setNotifications(c=>c.map(x=>x.id===id?{...x,read_at:now}:x))},[])
   const markAllNotificationsRead=useCallback(async()=>{const {data:u,error:ue}=await supabaseBrowser.auth.getUser();if(ue||!u.user)throw new Error("Session parent introuvable.");const now=new Date().toISOString();const {error}=await supabaseBrowser.from("notifications").update({read_at:now}).eq("recipient_user_id",u.user.id).is("read_at",null);if(error)throw error;setNotifications(c=>c.map(x=>x.read_at?x:{...x,read_at:now}))},[])
   const resetPortal=useCallback(()=>{
+    // Invalider immédiatement tout chargement lancé sous l’ancienne session.
+    refreshGeneration.current+=1
     setLoading(false)
     setError(null)
     setChildren([])

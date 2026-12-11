@@ -62,7 +62,7 @@ export function ParentNotificationBell() {
               <h2 className="text-sm font-semibold text-slate-900">Notifications</h2>
               <p className="mt-0.5 text-xs text-slate-500">{unread.length} non lue{unread.length > 1 ? "s" : ""}</p>
             </div>
-            {unread.length > 0 && <button type="button" onClick={() => void clearNotifications()} disabled={busy === "all"} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-50 disabled:opacity-50"><CheckCheck className="h-4 w-4" />Tout vider</button>}
+            {unread.length > 0 && <button type="button" onClick={() => void clearNotifications()} disabled={busy === "all"} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-50 disabled:opacity-50"><CheckCheck className="h-4 w-4" />Tout marquer comme lu</button>}
           </div>
           {loading && notifications.length === 0 ? (
             <div className="flex items-center justify-center gap-2 px-4 py-8 text-xs text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Chargement…</div>

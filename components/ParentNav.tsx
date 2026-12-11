@@ -254,10 +254,7 @@ export function ParentNav() {
           <p className="text-sm font-semibold text-slate-900">Espace parent</p>
           <p className="text-xs text-slate-500">Suivi de la scolarité de votre famille</p>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="hidden text-sm text-slate-600 sm:inline">{utilisateur?.nomUtilisateur ?? "Parent"}</span>
-          <ParentNotificationBell />
-        </div>
+        <ParentNotificationBell />
       </header>
 
       {/* ============================================================

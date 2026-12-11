@@ -337,6 +337,7 @@ function useParentPortalState() {
         if(!isCurrent()) return
         setDocuments(docs)
       } catch(documentCause) {
+        if(!isCurrent()) return
         console.warn("Parent portal documents error:",documentCause)
         setDocuments([])
       }

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Download, TrendingUp } from "lucide-react"
 import { useParentPortal } from "@/hooks/use-parent-portal"
 import { ParentPageHeader } from "@/components/parent/ParentPageHeader"
@@ -21,6 +21,15 @@ export default function ParentNotes() {
   const [childId, setChildId] = useState("tous")
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>("tous")
   const allowed = useMemo(() => children.filter((child) => child.can_view_academic), [children])
+
+  useEffect(() => {
+    const requestedChildId = new URLSearchParams(window.location.search).get("eleve")
+    if (requestedChildId && allowed.some((child) => child.id === requestedChildId)) {
+      setChildId(requestedChildId)
+    } else if (childId !== "tous" && !allowed.some((child) => child.id === childId)) {
+      setChildId("tous")
+    }
+  }, [allowed, childId])
 
   const childAverages = useMemo(() => allowed.map((child) => {
     const scores = grades

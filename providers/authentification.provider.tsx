@@ -111,7 +111,15 @@ function ProviderAuthentification({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true
     void actualiser().finally(() => { if (mounted) setEstEnCoursDeChargement(false) })
-    const { data } = supabaseBrowser.auth.onAuthStateChange(() => { if (mounted) void actualiser() })
+    const { data } = supabaseBrowser.auth.onAuthStateChange((event) => {
+      // L'initialisation est déjà prise en charge par actualiser() ci-dessus.
+      // Supabase exécute ce callback dans son mécanisme de verrouillage interne :
+      // différer les appels réseau évite de relancer getSession()/RPC depuis ce callback.
+      if (!mounted || event === "INITIAL_SESSION") return
+      window.setTimeout(() => {
+        if (mounted) void actualiser()
+      }, 0)
+    })
     return () => { mounted = false; data.subscription.unsubscribe() }
   }, [])
 

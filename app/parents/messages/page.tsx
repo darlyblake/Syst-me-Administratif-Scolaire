@@ -9,7 +9,6 @@ import { useUserContext } from "@/hooks/useUserContext"
 import { useNotifications } from "@/hooks/useNotifications"
 import { useParentPortal } from "@/hooks/use-parent-portal"
 import { ParentPageHeader } from "@/components/parent/ParentPageHeader"
-import { ParentEmptyState } from "@/components/parent/ParentEmptyState"
 
 export default function ParentsMessagesPage() {
   const { utilisateur } = useUserContext()

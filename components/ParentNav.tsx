@@ -224,6 +224,33 @@ export function ParentNav() {
 
   return (
     <>
+      {/* Navigation permanente sur ordinateur */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex">
+        <div className="mb-8 flex items-center gap-3 px-2">
+          <AppBrandMark size={36} className="shrink-0 rounded-lg" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-slate-900">ScolarParent</p>
+            <p className="text-xs text-slate-500">Portail des familles</p>
+          </div>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <FullNav />
+        </div>
+        <div className="mt-5 border-t border-slate-100 pt-4">
+          <div className="mb-3 flex items-center gap-3 px-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-xs font-semibold text-sky-800">{initials}</span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-slate-900">{utilisateur?.nomUtilisateur ?? "Parent"}</p>
+              <p className="text-xs text-slate-500">Compte parent</p>
+            </div>
+          </div>
+          <Button variant="outline" className="min-h-11 w-full justify-start rounded-lg" onClick={() => void logout()} disabled={loggingOut}>
+            <LogOut className="mr-2 h-4 w-4" />
+            {loggingOut ? "Déconnexion…" : "Déconnexion"}
+          </Button>
+        </div>
+      </aside>
+
       {/* ============================================================
           MOBILE — Top Bar (< lg)
           Hauteur 60px + safe area, blurry, logo + cloche + menu

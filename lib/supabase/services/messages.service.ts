@@ -68,9 +68,9 @@ export function normalizeConversationRecord(value: unknown): MessageConversation
   return {
     id: String(record.id ?? ""),
     establishment_id: typeof record.establishment_id === "string" ? record.establishment_id : null,
-    title: typeof record.title === "string" && record.title.trim() ? record.title : "Conversation",
+    title: typeof record.subject === "string" && record.subject.trim() ? record.subject : typeof record.title === "string" && record.title.trim() ? record.title : "Conversation",
     created_at: typeof record.created_at === "string" ? record.created_at : null,
-    last_message_at: typeof record.last_message_at === "string" ? record.last_message_at : null,
+    last_message_at: typeof record.updated_at === "string" ? record.updated_at : typeof record.last_message_at === "string" ? record.last_message_at : null,
     last_message_preview: lastMessagePreview,
     participant_count: typeof record.participant_count === "number" ? record.participant_count : participants.length,
     participants,
@@ -84,7 +84,7 @@ export function normalizeMessageRecord(value: unknown): MessageRecord {
     id: String(record.id ?? ""),
     conversation_id: String(record.conversation_id ?? ""),
     sender_id: String(record.sender_id ?? ""),
-    content: typeof record.content === "string" ? record.content : "",
+    content: typeof record.body === "string" ? record.body : typeof record.content === "string" ? record.content : "",
     created_at: typeof record.created_at === "string" ? record.created_at : new Date().toISOString(),
     sender_name: typeof record.sender_name === "string" ? record.sender_name : null,
     sender_role: typeof record.sender_role === "string" ? record.sender_role : null,
@@ -127,7 +127,7 @@ export async function getAccessibleConversations(
       .from("conversations")
       .select("*")
       .in("id", conversationIds)
-      .order("last_message_at", { ascending: false, nullsLast: true })
+      .order("updated_at", { ascending: false, nullsLast: true })
 
     if (error) {
       throw new Error("Impossible de charger les conversations.")
@@ -269,13 +269,31 @@ export async function sendMessage(payload: SendMessagePayload): Promise<MessageR
     .insert({
       conversation_id: payload.conversation_id,
       sender_id: payload.sender_id,
-      content: payload.content,
+      body: payload.content,
     })
     .select()
     .single()
 
-  if (error) throw new Error("Impossible d’envoyer le message.")
+  if (error) throw new Error(error.message || "Impossible d’envoyer le message.")
   return normalizeMessageRecord(data)
+}
+
+export async function startParentConversation(payload: {
+  establishment_id: string
+  subject: string
+  initial_message: string
+}): Promise<string> {
+  const { data, error } = await supabaseBrowser.rpc("parent_start_conversation", {
+    p_establishment_id: payload.establishment_id,
+    p_subject: payload.subject,
+    p_initial_message: payload.initial_message,
+  })
+
+  if (error) throw new Error(error.message || "Impossible de contacter l’administration.")
+  if (typeof data !== "string" || !data) {
+    throw new Error("La conversation n’a pas pu être créée.")
+  }
+  return data
 }
 
 export async function markConversationRead(

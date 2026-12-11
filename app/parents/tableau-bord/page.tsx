@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
   ArrowRight, BookOpen, CalendarDays, CreditCard,
   FileText, GraduationCap, MessageSquare,
@@ -88,6 +88,13 @@ export default function ParentsDashboard() {
 
   const [selectedChildId, setSelectedChildId] = useState("tous")
   const today = todayInGabon()
+
+  // Réinitialise le filtre si l’enfant sélectionné n’est plus associé au compte.
+  useEffect(() => {
+    if (selectedChildId !== "tous" && !children.some(child => child.id === selectedChildId)) {
+      setSelectedChildId("tous")
+    }
+  }, [children, selectedChildId])
 
   /* --- Memos (logique inchangée) --- */
   const selectedChildren   = useMemo(() => children.filter(c => selectedChildId === "tous" || c.id === selectedChildId), [children, selectedChildId])

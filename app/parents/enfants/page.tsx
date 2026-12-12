@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { GraduationCap, Info, Loader2, Mail, Phone, Plus, UserX } from "lucide-react"
+import { GraduationCap, Info, Loader2, Mail, Phone, Plus, UserX, School } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -58,7 +58,7 @@ export default function ParentChildren() {
         />
       ) : (
         <section aria-label="Liste des enfants" className="border-y border-slate-200">
-          <div className="hidden border-b border-slate-200 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid sm:grid-cols-[minmax(0,1.7fr)_1fr_1fr_auto] sm:items-center sm:gap-4">
+          <div className="hidden border-b border-slate-200 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_0.8fr_auto] sm:items-center sm:gap-4">
             <span>Enfant</span>
             <span>Classe</span>
             <span>Statut</span>
@@ -78,6 +78,21 @@ export default function ParentChildren() {
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-slate-900">{child.first_name} {child.last_name}</p>
                     <p className="mt-0.5 text-xs text-slate-500">{child.student_number ?? "Matricule non renseigné"}</p>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-xs text-slate-500 sm:hidden">Établissement</p>
+                  <div className="flex min-w-0 items-center gap-2 text-sm text-slate-700">
+                    {child.establishment_logo_url ? (
+                      <img src={child.establishment_logo_url} alt="" className="h-7 w-7 shrink-0 rounded-md border border-slate-200 object-contain" />
+                    ) : (
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-700"><School className="h-4 w-4" /></span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-slate-800">{child.establishment_short_name || child.establishment_name || "Établissement non renseigné"}</span>
+                      {child.establishment_city && <span className="block truncate text-xs text-slate-500">{child.establishment_city}</span>}
+                    </span>
                   </div>
                 </div>
 
@@ -130,7 +145,7 @@ export default function ParentChildren() {
               </DialogHeader>
 
               <div className="divide-y divide-slate-200 border-y border-slate-200">
-                <DetailRow label="Matricule" value={selectedChild.student_number ?? "Non renseigné"} />
+                <DetailRow label="Établissement" value={selectedChild.establishment_name ?? "Non renseigné"} />\n                {selectedChild.establishment_city && <DetailRow label="Ville" value={selectedChild.establishment_city} />}\n                <DetailRow label="Matricule" value={selectedChild.student_number ?? "Non renseigné"} />
                 <DetailRow label="Classe" value={selectedChild.class_name ?? "Non attribuée"} />
                 <DetailRow label="Prise en charge" value={selectedChild.funding_source === "state" ? "État" : selectedChild.funding_source === "other" ? "Exonération / autre organisme" : selectedChild.funding_source === "family" ? "Famille" : "Non renseignée"} />
                 <DetailRow label="Statut" value={selectedChild.active ? "Actif" : "Inactif"} />

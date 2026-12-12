@@ -223,7 +223,7 @@ export function ParentNav() {
     <>
       {/* Navigation permanente sur ordinateur */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex">
-        <div className="mb-5 flex items-center gap-3 px-2">
+        <div className="mb-5 flex shrink-0 items-center gap-3 px-2">
           <AppBrandMark size={36} className="shrink-0 rounded-lg" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-slate-900">ScolarParent</p>
@@ -233,7 +233,7 @@ export function ParentNav() {
         <div className="min-h-0 flex-1 overflow-y-auto">
           <FullNav />
         </div>
-        <div className="mt-5 border-t border-slate-100 pt-4">
+        <div className="mt-4 shrink-0 border-t border-slate-200 bg-white pt-4">
           <div className="mb-3 flex items-center gap-3 px-2">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-xs font-semibold text-sky-800">{initials}</span>
             <div className="min-w-0">
@@ -241,8 +241,15 @@ export function ParentNav() {
               <p className="text-xs text-slate-500">Compte parent</p>
             </div>
           </div>
-          <Button variant="outline" className="min-h-11 w-full justify-start rounded-lg" onClick={() => void logout()} disabled={loggingOut}>
-            <LogOut className="mr-2 h-4 w-4" />
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 w-full justify-start rounded-lg border-slate-300 bg-white px-3 font-semibold text-slate-700 shadow-sm hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800"
+            onClick={() => void logout()}
+            disabled={loggingOut}
+            aria-label="Se déconnecter de l’espace parent"
+          >
+            <LogOut className="mr-2 h-4 w-4 shrink-0" />
             {loggingOut ? "Déconnexion…" : "Déconnexion"}
           </Button>
         </div>
@@ -257,12 +264,8 @@ export function ParentNav() {
         <ParentNotificationBell />
       </header>
 
-      {/* ============================================================
-          MOBILE — Top Bar (< lg)
-          Hauteur 60px + safe area, blurry, logo + cloche + menu
-          ============================================================ */}
+      {/* MOBILE — Top Bar */}
       <header className="sp-topbar lg:hidden" role="banner">
-        {/* Gauche : logo + nom app */}
         <div className="flex min-w-0 items-center gap-2.5">
           <AppBrandMark size={30} className="rounded-lg shrink-0" />
           <div className="min-w-0">
@@ -270,8 +273,6 @@ export function ParentNav() {
             <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400 leading-tight">Portail parent</p>
           </div>
         </div>
-
-        {/* Droite : notifications + menu */}
         <div className="flex shrink-0 items-center gap-1">
           <ParentNotificationBell />
           <button
@@ -286,9 +287,7 @@ export function ParentNav() {
         </div>
       </header>
 
-      {/* ============================================================
-          MOBILE — Bottom Tab Bar (5 onglets)
-          ============================================================ */}
+      {/* MOBILE — Bottom Tab Bar */}
       <nav aria-label="Navigation principale" className="sp-tabbar lg:hidden">
         {MOBILE_TABS.map(({ href, label, icon: Icon, matches, badge }) => {
           const active = isTabActive(matches)
@@ -300,42 +299,25 @@ export function ParentNav() {
               aria-current={active ? "page" : undefined}
               aria-label={count > 0 ? `${label}, ${count} non lu${count > 1 ? "s" : ""}` : label}
             >
-              {/* Icône + badge superposé */}
               <span style={{ position: "relative", display: "inline-flex" }}>
                 <Icon className="h-[22px] w-[22px]" />
                 {count > 0 && (
                   <span style={{
-                    position: "absolute",
-                    top: "-5px",
-                    right: "-7px",
-                    minWidth: "16px",
-                    height: "16px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: "999px",
-                    background: "#0284c7",
-                    color: "#fff",
-                    fontSize: "9px",
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    padding: "0 3px",
+                    position: "absolute", top: "-5px", right: "-7px", minWidth: "16px", height: "16px",
+                    display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "999px",
+                    background: "#0284c7", color: "#fff", fontSize: "9px", fontWeight: 700, lineHeight: 1, padding: "0 3px",
                   }}>
                     {count > 9 ? "9+" : count}
                   </span>
                 )}
               </span>
-              {/* Label */}
               <span style={{ fontSize: "10px", fontWeight: 500, lineHeight: 1 }}>{label}</span>
             </Link>
           )
         })}
       </nav>
 
-      {/* ============================================================
-          MOBILE — Drawer (bottom sheet)
-          Contient la navigation complète + déconnexion
-          ============================================================ */}
+      {/* MOBILE — Drawer avec navigation et déconnexion */}
       {drawerOpen && (
         <div
           className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"
@@ -348,39 +330,25 @@ export function ParentNav() {
             className="sp-sheet"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* En-tête du drawer */}
             <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sm font-semibold text-sky-800">
-                  {initials}
-                </span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sm font-semibold text-sky-800">{initials}</span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900">
-                    {utilisateur?.nomUtilisateur ?? "Parent"}
-                  </p>
+                  <p className="truncate text-sm font-semibold text-slate-900">{utilisateur?.nomUtilisateur ?? "Parent"}</p>
                   <p className="text-xs text-slate-500">Portail des familles</p>
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="shrink-0 rounded-full"
-                onClick={() => setDrawerOpen(false)}
-                aria-label="Fermer le menu"
-              >
+              <Button variant="ghost" size="icon" className="shrink-0 rounded-full" onClick={() => setDrawerOpen(false)} aria-label="Fermer le menu">
                 <X className="h-5 w-5" />
               </Button>
             </div>
-
-            {/* Navigation complète */}
             <div className="pb-4">
               <FullNav />
             </div>
-
-            {/* Déconnexion */}
             <Button
+              type="button"
               variant="outline"
-              className="mt-4 min-h-11 w-full shrink-0 rounded-xl"
+              className="mt-4 min-h-11 w-full shrink-0 rounded-xl border-slate-300 bg-white font-semibold text-slate-700"
               onClick={() => void logout()}
               disabled={loggingOut}
             >
@@ -390,7 +358,6 @@ export function ParentNav() {
           </aside>
         </div>
       )}
-
     </>
   )
 }

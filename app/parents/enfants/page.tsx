@@ -58,7 +58,7 @@ export default function ParentChildren() {
         />
       ) : (
         <section aria-label="Liste des enfants" className="border-y border-slate-200">
-          <div className="hidden border-b border-slate-200 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_0.8fr_auto] sm:items-center sm:gap-4">
+          <div className="hidden border-b border-slate-200 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:grid sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1.25fr)_minmax(0,0.8fr)_0.7fr_auto] sm:items-center sm:gap-4">
             <span>Enfant</span>
             <span>Classe</span>
             <span>Statut</span>

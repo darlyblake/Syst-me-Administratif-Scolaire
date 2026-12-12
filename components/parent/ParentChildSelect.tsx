@@ -37,6 +37,7 @@ export function ParentChildSelect({
             </option>
           ))}
         </select>
+        {selected?.establishment_name && <span className="block max-w-[220px] truncate text-[11px] font-medium text-slate-500">{selected.establishment_short_name || selected.establishment_name}{selected.establishment_city ? ` · ${selected.establishment_city}` : ""}</span>}
       </span>
       <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
       <span className="sr-only">{selected ? "Enfant sélectionné" : "Tous les enfants"}</span>
